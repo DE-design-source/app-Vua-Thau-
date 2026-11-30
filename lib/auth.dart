@@ -23,7 +23,7 @@ class AuthTop extends StatelessWidget {
             child: Padding(
               padding: EdgeInsets.fromLTRB(20, MediaQuery.paddingOf(context).top + 28, 20, 60),
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, spacing: 6, children: [
-                const Brand(size: 72), // logo đã có chữ VUA THẦU MAP
+                const Brand(height: 44, map: true),
                 const SizedBox(height: 22),
                 Text(title, style: const TextStyle(color: Colors.white, fontSize: 26, fontWeight: FontWeight.w600, letterSpacing: -0.6, height: 1.15)),
                 Text(text, style: const TextStyle(color: C.heroMuted, fontSize: 15, height: 1.4)),

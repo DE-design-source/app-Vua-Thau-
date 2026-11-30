@@ -12,6 +12,7 @@ import 'page.dart';
 import 'screens/home_shell.dart';
 import 'screens/guest.dart';
 import 'screens/nt.dart';
+import 'stamp.dart' show loadStampLogo;
 import 'toast.dart';
 import 'ui.dart';
 
@@ -20,6 +21,7 @@ final navKey = GlobalKey<NavigatorState>();
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
   SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
+  loadStampLogo(); // logo in lên ảnh: nạp sẵn cho khung ngắm
   runApp(const VuaThauApp());
 }
 
@@ -148,7 +150,7 @@ class _BootState extends State<Boot> {
   @override
   Widget build(BuildContext context) {
     if (state == 'wait') {
-      return const Scaffold(backgroundColor: C.navy, body: Center(child: Brand(size: 132)));
+      return const Scaffold(backgroundColor: C.navy, body: Center(child: Brand(height: 48, map: true)));
     }
     if (state == 'off') {
       return AnnotatedRegion<SystemUiOverlayStyle>(

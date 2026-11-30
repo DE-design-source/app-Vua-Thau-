@@ -124,13 +124,9 @@ class _Head extends StatelessWidget {
         color: C.navy,
         padding: EdgeInsets.fromLTRB(16, MediaQuery.of(context).padding.top + 10, 12, 12),
         child: Row(children: [
-          const Brand(size: 36),
-          const SizedBox(width: 10),
           Expanded(
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              const Text.rich(TextSpan(text: 'Vua Thầu ', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 16), children: [
-                TextSpan(text: 'Map', style: TextStyle(color: C.amber)),
-              ])),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, spacing: 4, children: [
+              const Brand(height: 24, map: true),
               Text(sub, style: const TextStyle(color: C.heroMuted, fontSize: 12)),
             ]),
           ),

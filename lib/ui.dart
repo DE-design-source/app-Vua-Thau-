@@ -231,11 +231,11 @@ class VtAppBar extends StatelessWidget {
                     onPressed: onBack ?? () => Navigator.of(context).maybePop(),
                     icon: Ic(close ? 'x' : 'left', color: Colors.white, size: 24),
                   ),
-                )
-              else
-                const Brand(size: 30),
+                ),
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
+                  // màn chính (không có nút quay lại): logo nhỏ nằm trên tiêu đề, không chen ngang
+                  if (!back) const Padding(padding: EdgeInsets.only(bottom: 3), child: Brand(height: 16)),
                   Text(title,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
@@ -253,16 +253,24 @@ class VtAppBar extends StatelessWidget {
   }
 }
 
-/// Logo: ô vàng góc vuông nhẹ + dấu tích navy.
+/// Logo Vua Thầu: chữ trắng + vệt cam, nền trong suốt (chỉ đặt trên nền tối). height: chiều cao, rộng ~4,3 lần.
+/// map: thêm vạch mảnh + chữ MAP (tên app) bên phải.
 class Brand extends StatelessWidget {
-  const Brand({super.key, this.size = 30});
-  final double size;
+  const Brand({super.key, this.height = 22, this.map = false});
+  final double height;
+  final bool map;
   @override
-  Widget build(BuildContext context) => ClipRRect(
-        borderRadius: BorderRadius.circular(size * 0.18),
-        child: Image.asset('assets/logo.png', width: size, height: size, fit: BoxFit.cover, filterQuality: FilterQuality.medium,
-            semanticLabel: 'Vua Thầu'),
-      );
+  Widget build(BuildContext context) {
+    final logo = Image.asset('assets/logo.png',
+        width: height * 1200 / 280, height: height, fit: BoxFit.contain, filterQuality: FilterQuality.medium, semanticLabel: 'Vua Thầu');
+    if (!map) return logo;
+    return Row(mainAxisSize: MainAxisSize.min, children: [
+      logo,
+      Container(width: 1, height: height * .62, margin: EdgeInsets.symmetric(horizontal: height * .3), color: Colors.white.withValues(alpha: .35)),
+      Text('MAP',
+          style: TextStyle(color: C.amber, fontSize: height * .4, height: 1, fontWeight: FontWeight.w700, letterSpacing: height * .07)),
+    ]);
+  }
 }
 
 /// primary: nút chính xanh dương chuyển màu (mỗi màn 1 nút), dark: nút navy, normal: nút trắng viền đen, danger: nút trắng chữ đỏ.

@@ -7,6 +7,7 @@ import 'dart:ui' as ui;
 import 'package:crypto/crypto.dart' show sha256;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart' show rootBundle;
 import 'package:image/image.dart' as img;
 
 import 'lfile.dart';
@@ -38,6 +39,33 @@ String p2(int n) => n.toString().padLeft(2, '0');
 const _maxSide = 1920; // như ảnh từ camera web: đủ nét, tải lên nhanh qua 4G
 const _amber = Color(0xFFFFB51C);
 String _deg(double v, String pos, String neg) => '${v.abs().toStringAsFixed(6)}°${v >= 0 ? pos : neg}';
+
+/// Logo Vua Thầu in lên ảnh (chữ trắng + vệt cam, nền trong). Chưa nạp được: in chữ "Vua Thầu" thay.
+final stampLogo = ValueNotifier<ui.Image?>(null);
+Future<void>? _logoLoading;
+
+Future<void> loadStampLogo() => stampLogo.value != null ? Future.value() : _logoLoading ??= _loadStampLogo();
+
+Future<void> _loadStampLogo() async {
+  try {
+    final b = await rootBundle.load('assets/logo.png');
+    final codec = await ui.instantiateImageCodec(b.buffer.asUint8List(b.offsetInBytes, b.lengthInBytes));
+    stampLogo.value = (await codec.getNextFrame()).image;
+  } catch (_) {
+    _logoLoading = null; // lần sau nạp lại
+  }
+}
+
+/// Vẽ logo Vua Thầu rộng w tại (x, y), đổ bóng cho rõ trên ảnh sáng.
+void _drawLogo(Canvas c, ui.Image im, double x, double y, double w, double u) {
+  final src = Rect.fromLTWH(0, 0, im.width.toDouble(), im.height.toDouble());
+  final dst = Rect.fromLTWH(x, y, w, w * im.height / im.width);
+  c.drawImageRect(im, src, dst.shift(Offset(0, 0.1 * u)), Paint()
+    ..filterQuality = FilterQuality.medium
+    ..colorFilter = const ColorFilter.mode(Color(0xE6000000), BlendMode.srcIn)
+    ..imageFilter = ui.ImageFilter.blur(sigmaX: 0.4 * u, sigmaY: 0.4 * u, tileMode: TileMode.decal));
+  c.drawImageRect(im, src, dst, Paint()..filterQuality = FilterQuality.medium);
+}
 
 /// Mã chỉ để hiển thị như Timemark (băm giờ + toạ độ), không ký số; xác thực thật là máy chủ đối chiếu GPS + giờ chụp.
 String stampCode(StampData d) {
@@ -158,8 +186,22 @@ void _paintBrand(Canvas c, double W, double H, StampData d) {
   if (d.badge) _badge(c, W, u);
 }
 
-/// Nhãn "✓ Vua Thầu xác minh" góc trên phải ảnh (chủ nhà tin ảnh hơn khi thấy nhãn này).
+/// Nhãn "✓ (logo Vua Thầu) xác minh" góc trên phải ảnh (chủ nhà tin ảnh hơn khi thấy nhãn này).
 void _badge(Canvas c, double W, double u) {
+  final logo = stampLogo.value;
+  if (logo != null) {
+    const gold = Color(0xFFFFB81C);
+    final fs = 2.6 * u, lw = 14 * u, lh = lw * logo.height / logo.width, gap = 0.9 * u;
+    final a = _width('✓', fs, FontWeight.w700), b = _width('xác minh', fs, FontWeight.w700);
+    final w = a + gap + lw + gap + b + 3.2 * u, h = lh + 2.0 * u;
+    final r = RRect.fromRectAndRadius(Rect.fromLTWH(W - 2.5 * u - w, 2.5 * u, w, h), Radius.circular(h / 2));
+    c.drawRRect(r, Paint()..color = const Color(0x8C000000));
+    final y = r.top + h / 2 + fs * 0.36;
+    _text(c, '✓', r.left + 1.6 * u, y, fs, u, w: FontWeight.w700, color: gold);
+    _drawLogo(c, logo, r.left + 1.6 * u + a + gap, r.top + (h - lh) / 2, lw, u);
+    _text(c, 'xác minh', r.left + 1.6 * u + a + gap + lw + gap, y, fs, u, w: FontWeight.w700, color: gold);
+    return;
+  }
   const label = '✓ Vua Thầu xác minh';
   final fs = 2.6 * u, w = _width(label, fs, FontWeight.w700) + 3.2 * u, h = fs + 2.2 * u;
   final r = RRect.fromRectAndRadius(Rect.fromLTWH(W - 2.5 * u - w, 2.5 * u, w, h), Radius.circular(h / 2));
@@ -213,10 +255,16 @@ void paintStamp(Canvas c, double W, double H, StampData d) {
   final top = y - 3.05 * u;
   c.drawRect(Rect.fromLTWH(3 * u, top, 0.5 * u, H - 2.3 * u - top), Paint()..color = _amber);
 
-  // Góc phải: "Vua" vàng + "Thầu" trắng, dưới là "100% Chân thực"
+  // Góc phải: logo Vua Thầu, dưới là "100% Chân thực". Logo rộng 17u: nằm ngoài 80% bên trái (vùng máy chủ đọc dải chữ).
   final r = W - 1.7 * u, ls = 3.3 * u, ss = 2.2 * u, tw = _width('Thầu', ls, FontWeight.w700);
-  _text(c, 'Thầu', r - tw, H - 5.1 * u, ls, u, w: FontWeight.w700);
-  _text(c, 'Vua ', r - tw - _width('Vua ', ls, FontWeight.w700), H - 5.1 * u, ls, u, w: FontWeight.w700, color: _amber);
+  final logo = stampLogo.value;
+  if (logo != null) {
+    final lw = 17 * u;
+    _drawLogo(c, logo, r - lw, H - 4.9 * u - lw * logo.height / logo.width, lw, u);
+  } else {
+    _text(c, 'Thầu', r - tw, H - 5.1 * u, ls, u, w: FontWeight.w700);
+    _text(c, 'Vua ', r - tw - _width('Vua ', ls, FontWeight.w700), H - 5.1 * u, ls, u, w: FontWeight.w700, color: _amber);
+  }
   _text(c, '100% Chân thực', r - _width('100% Chân thực', ss, FontWeight.w400), H - 2.1 * u, ss, u, color: const Color(0xE0FFFFFF));
 
   // Mép phải, chữ dọc đọc từ dưới lên: khiên + mã + "Vua Thầu Verified"
@@ -257,7 +305,7 @@ void paintStamp(Canvas c, double W, double H, StampData d) {
 
 /// Vẽ dải chữ đè lên khung ngắm camera.
 class StampPainter extends CustomPainter {
-  const StampPainter(this.d);
+  StampPainter(this.d) : super(repaint: stampLogo);
   final StampData d;
   @override
   void paint(Canvas canvas, Size size) => paintStamp(canvas, size.width, size.height, d);
@@ -302,6 +350,7 @@ Future<(String, String)?> checkCopy(String path) async {
 
 /// Ảnh vừa chụp -> thu về tối đa 1920px, in dải chữ, lưu JPEG vào bộ nhớ tạm. Trả đường dẫn file mới.
 Future<String> stampPhoto(String path, StampData d) async {
+  await loadStampLogo();
   final codec = await ui.instantiateImageCodec(await readLocal(path));
   final pic = (await codec.getNextFrame()).image;
   final k = math.min(1.0, _maxSide / math.max(pic.width, pic.height));

@@ -440,19 +440,7 @@ class _NtHomeState extends State<NtHome> with PageData {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Row(
-                  children: [
-                    Brand(size: 36),
-                    SizedBox(width: 10),
-                    Text.rich(
-                      TextSpan(
-                        text: 'Vua Thầu ',
-                        style: TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 15),
-                        children: [TextSpan(text: 'Map', style: TextStyle(color: _gold))],
-                      ),
-                    ),
-                  ],
-                ),
+                const Brand(height: 26, map: true),
                 const SizedBox(height: 18),
                 Text(_today(), style: const TextStyle(color: Color(0xFF9FB3CF), fontSize: 12)),
                 const SizedBox(height: 2),
