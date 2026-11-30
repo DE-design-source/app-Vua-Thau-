@@ -10,6 +10,7 @@ import 'package:latlong2/latlong.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:vector_map_tiles/vector_map_tiles.dart' as vmt;
 
+import '../vn_map.dart';
 import '../api.dart';
 import '../page.dart';
 import '../ui.dart';
@@ -189,8 +190,10 @@ class _GuestMapState extends State<_GuestMap> {
               initialZoom: 5.3,
               minZoom: 4,
               maxZoom: 19,
+              cameraConstraint: const VnConstraint(),
               interactionOptions: const InteractionOptions(flags: InteractiveFlag.all & ~InteractiveFlag.rotate),
               onMapReady: () {
+                ctl.move(_vn, 5.3); // về mức vừa khít lãnh thổ
                 if (pts.length > 1) {
                   ctl.fitCamera(CameraFit.coordinates(
                     coordinates: [for (final p in pts) LatLng((p['lat'] as num).toDouble(), (p['lng'] as num).toDouble())],

@@ -17,6 +17,7 @@ import 'package:flutter/services.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../vn_map.dart';
 import '../api.dart';
 import '../lfile.dart' show saveTemp, saveToDevice;
 import '../page.dart';
@@ -1708,6 +1709,7 @@ class _NtMapState extends State<NtMap> with PageData {
           options: MapOptions(
             initialCenter: pts.isNotEmpty ? pts.first : const LatLng(10.78, 106.70),
             initialZoom: pts.isNotEmpty ? 13 : 11,
+            cameraConstraint: const VnConstraint(),
             interactionOptions: const InteractionOptions(flags: InteractiveFlag.all & ~InteractiveFlag.rotate),
           ),
           children: [

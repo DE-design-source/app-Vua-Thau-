@@ -9,6 +9,7 @@ import 'package:latlong2/latlong.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:vector_map_tiles/vector_map_tiles.dart' as vmt;
 
+import '../vn_map.dart';
 import '../api.dart';
 import '../page.dart';
 import '../toast.dart';
@@ -222,9 +223,11 @@ class _MapScreenState extends State<MapScreen> with PageData {
               initialZoom: 5.3,
               minZoom: 4,
               maxZoom: 19,
+              cameraConstraint: const VnConstraint(),
               interactionOptions: const InteractionOptions(flags: InteractiveFlag.all & ~InteractiveFlag.rotate),
               onMapReady: () {
                 ready = true;
+                ctl.move(_vn, 5.3); // về mức vừa khít lãnh thổ
                 _fit();
               },
             ),

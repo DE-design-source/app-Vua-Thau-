@@ -12,6 +12,7 @@ import 'package:http/http.dart' as http;
 import 'package:image_picker/image_picker.dart';
 import 'package:latlong2/latlong.dart';
 
+import '../vn_map.dart';
 import '../api.dart';
 import '../lfile.dart';
 import '../toast.dart';
@@ -644,9 +645,11 @@ class _PinPageState extends State<PinPage> {
               initialCenter: center,
               initialZoom: widget.start != null ? 17 : 5.5,
               maxZoom: 19,
+              cameraConstraint: const VnConstraint(),
               interactionOptions: const InteractionOptions(flags: InteractiveFlag.all & ~InteractiveFlag.rotate),
               onMapReady: () {
                 ready = true;
+                if (widget.start == null) ctl.move(center, 5.5); // về mức vừa khít lãnh thổ
                 if (widget.start == null && center != const LatLng(16.0, 106.2)) ctl.move(center, 17);
               },
               onPositionChanged: (cam, byUser) {
