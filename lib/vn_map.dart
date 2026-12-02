@@ -1,7 +1,7 @@
 // Bản đồ chỉ trong lãnh thổ Việt Nam (góp ý 30/11/2026), gồm Hoàng Sa, Trường Sa: kéo / thu nhỏ không ra ngoài được.
 // Cùng khung với web (frontend/src/utils/vnBounds.js).
 import 'dart:math' as math;
-import 'dart:ui';
+import 'package:flutter/material.dart';
 
 import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
@@ -36,4 +36,39 @@ class VnConstraint extends CameraConstraint {
     if (p == c && z == camera.zoom) return camera;
     return camera.withPosition(center: camera.unprojectAtZoom(p, z), zoom: z);
   }
+}
+
+/// Hoàng Sa, Trường Sa: nền bản đồ chỉ ghi "Biển Đông", 2 quần đảo không có tên (góp ý 01/12/2026) -> tự thêm 1 lớp nhãn.
+/// Cùng vị trí và chữ với web (frontend/src/utils/vnBounds.js, VN_ISLAND_LABELS).
+const vnIslandLabels = [
+  (LatLng(16.45, 112.1), 'QĐ. Hoàng Sa\n(Việt Nam)'),
+  (LatLng(9.9, 114.3), 'QĐ. Trường Sa\n(Việt Nam)'),
+];
+
+/// Lớp nhãn 2 quần đảo, đặt ngay sau lớp nền trong FlutterMap(children: [...]).
+class VnIslandLabels extends StatelessWidget {
+  const VnIslandLabels({super.key});
+
+  @override
+  Widget build(BuildContext context) => MarkerLayer(markers: [
+        for (final (p, t) in vnIslandLabels)
+          Marker(
+            point: p,
+            width: 130,
+            height: 34,
+            child: IgnorePointer(
+              child: Text(
+                t,
+                textAlign: TextAlign.center,
+                style: const TextStyle(
+                  fontSize: 11,
+                  height: 1.25,
+                  fontWeight: FontWeight.w600,
+                  color: Color(0xFF3F6E93),
+                  shadows: [Shadow(color: Color(0xFFFFFFFF), blurRadius: 3)],
+                ),
+              ),
+            ),
+          ),
+      ]);
 }

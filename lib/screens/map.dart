@@ -250,6 +250,7 @@ class _MapScreenState extends State<MapScreen> with PageData {
                   return const SizedBox.shrink();
                 },
               ),
+              const VnIslandLabels(),
               // Vòng tìm địa điểm
               if (place != null)
                 CircleLayer(circles: [

@@ -451,7 +451,7 @@ class _CameraScreenState extends State<CameraScreen> with WidgetsBindingObserver
     final file = name.isNotEmpty && name.contains('.') ? name : 'video-${clips.length + 1}.mp4';
     if (!mounted) return;
     setState(() => clips.add(_Clip(path, file, n, secs)));
-    toast('Đã quay video ${clips.length} (${mb(n)}). ${videoTip()}'.trim());
+    toast('Đã quay video ${clips.length} (${mb(n)}).'); // không ghi số tiền ở bước chụp (góp ý slide 50)
   }
 
   void dropClip(int k) {
@@ -899,8 +899,8 @@ class _CameraScreenState extends State<CameraScreen> with WidgetsBindingObserver
             : n < min
             ? 'Chụp thêm ${min - n} ảnh nữa để đủ $min ảnh.'
             : n == min
-            ? 'Đủ $min ảnh (${money(cfg.payFor(min))}). Chụp thêm 1 ảnh để được ${money(cfg.payFor(min + 1))}. ${videoTip()}'.trim()
-            : 'Đủ ảnh (${money(cfg.payFor(min + 1))}). Bấm Xong để tải lên. ${videoTip()}'.trim();
+            ? 'Đủ $min ảnh. Chụp thêm ảnh hoặc quay video công trình, xong bấm Xong để tải lên.'
+            : 'Đủ ảnh. Bấm Xong để tải lên.';
     final (gpsCol, gpsText) =
         p == null
             ? (const Color(0xFFFF7A66), gpsErr.isNotEmpty ? gpsErr : 'Đang tìm GPS…')
@@ -1666,7 +1666,7 @@ class _CameraScreenState extends State<CameraScreen> with WidgetsBindingObserver
                       ],
                     ),
                   if (sum.isNotEmpty)
-                    Note(tone: 'wait', icon: 'spark', title: 'AI: $sum', text: 'Ảnh chưa đạt không được tính tiền, bấm thùng rác để bỏ rồi chụp lại.'),
+                    Note(tone: 'wait', icon: 'spark', title: 'AI: $sum', text: 'Ảnh chưa đạt không được tính, bấm thùng rác để bỏ rồi chụp lại.'),
                   if (err.isNotEmpty) Text(err, style: const TextStyle(color: C.bad)),
                   Row(
                     spacing: 8,

@@ -215,6 +215,7 @@ class _GuestMapState extends State<_GuestMap> {
                   return const SizedBox.shrink();
                 },
               ),
+              const VnIslandLabels(),
               MarkerLayer(markers: [
                 for (final p in pts)
                   Marker(

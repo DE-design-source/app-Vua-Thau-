@@ -1,6 +1,6 @@
 // "Báo cáo cho khách hàng" (thiết kế 24/11/2026): bước cuối sau khi tải nhật ký lên, hoặc bấm Chia sẻ ở 1 nhật ký.
 // Mỗi nhật ký có link công khai /bc/<mã> (chủ nhà mở xem ảnh thực tế, không cần đăng nhập).
-// Nhà thầu sửa lời nhắn rồi bấm "Gởi khách hàng": mở bảng chia sẻ của máy (Zalo, Messenger, SMS...);
+// Nhà thầu sửa lời nhắn rồi bấm "Gửi khách hàng": mở bảng chia sẻ của máy (Zalo, Messenger, SMS...);
 // máy / trình duyệt không chia sẻ được thì chép lời nhắn + link vào bộ nhớ tạm để dán.
 import 'dart:convert';
 
@@ -123,7 +123,7 @@ class _NtReportScreenState extends State<NtReportScreen> with PageData {
         'anh chị xem qua ảnh báo cáo công trình ạ, em cám ơn anh chị ạ.';
   }
 
-  /// "Gởi khách hàng": có SĐT Zalo chủ nhà thì chép lời nhắn + link rồi mở chat Zalo (Zalo không cho điền sẵn
+  /// "Gửi khách hàng": có SĐT Zalo chủ nhà thì chép lời nhắn + link rồi mở chat Zalo (Zalo không cho điền sẵn
   /// tin, nhà thầu dán vào); chưa có SĐT thì mở bảng chia sẻ của máy (Zalo, Messenger, SMS...).
   Future<void> share() async {
     final text = '${msg.text.trim()}\n$url';
@@ -396,7 +396,7 @@ class _NtReportScreenState extends State<NtReportScreen> with PageData {
                   style: FilledButton.styleFrom(backgroundColor: _zalo, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12))),
                   onPressed: r == null || sharing ? null : share,
                   icon: const Icon(Icons.chat_bubble_outline, size: 18),
-                  label: const Text('Gởi khách hàng', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w800)),
+                  label: const Text('Gửi khách hàng', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w800)),
                 ),
               ),
             ),
